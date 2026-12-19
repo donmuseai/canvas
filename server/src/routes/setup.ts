@@ -24,6 +24,7 @@ import { logger } from '../log';
  * itself.
  */
 export function isTrustedSetupClient(remoteAddr: string | null | undefined): boolean {
+  if (process.env.CANVAS_ALLOW_REMOTE_SETUP === '1') return true;
   if (!remoteAddr) return false;
   // Strip IPv4-mapped IPv6 prefix (::ffff:x.x.x.x)
   const addr = remoteAddr.replace(/^::ffff:/, '');
