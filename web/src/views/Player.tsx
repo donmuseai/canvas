@@ -20,7 +20,7 @@ import {
 import { getQueue, setQueue, type PlaybackQueue } from '../lib/playback-queue';
 import { type PlayerMode, closePlayer, openPlayer, setPlayerMode } from '../lib/player-session';
 import { recordWatch, getResumeSec } from '../lib/youtube-history';
-import { getYouTubeNext, getYouTubePrev } from '../lib/youtube-queue';
+import { getYouTubeNext, getYouTubePrev, setYouTubeQueue } from '../lib/youtube-queue';
 import { useSources } from '../lib/SourcesContext';
 import { PlayerDetailsPanel } from '../components/PlayerDetailsPanel';
 import {
@@ -102,6 +102,8 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
 
   // Item metadata for the splash overlay (backdrop + title shown before first play).
   const [itemMeta, setItemMeta] = useState<ItemDetail | null>(null);
+  const [related, setRelated] = useState<Item[]>([]);
+  
   const [hasEverStarted, setHasEverStarted] = useState(false);
   // Audio-only sources (Plex music, etc) have no video track. We keep the
   // splash overlay visible the entire session and let it act as the
@@ -792,6 +794,18 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
   const engineReady = status === '';
 
   // YouTube autoplay queue (context list the video was launched from).
+  useEffect(() => {
+    if (sourceType !== 'youtube' || !itemMeta?.title) return;
+    let live = true;
+    const q = itemMeta.title.replace(/[\[\](){}|]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 8).join(' ');
+    api.youtubeSearch(q, { offset: 0, limit: 12 }, source).then((r) => {
+      if (!live) return;
+      const rel = r.items.filter((it) => it.id !== id && it.type !== 'folder');
+      setRelated(rel);
+      if (rel.length) setYouTubeQueue(source, [{ id, title: itemMeta.title, type: 'movie' } as unknown as Item, ...rel]);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [sourceType, source, id, itemMeta?.title]);
   const ytNext = sourceType === 'youtube' ? getYouTubeNext(source, id) : null;
   const ytPrev = sourceType === 'youtube' ? getYouTubePrev(source, id) : null;
 
@@ -1040,6 +1054,18 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
           exitPlayer();
         }}
       />
+      {!isMini && sourceType === 'youtube' && related.length > 0 && controlsVisible && (
+        <div style={{position:'fixed',left:0,right:0,bottom:96,zIndex:6,display:'flex',gap:10,overflowX:'auto',padding:'8px 14px',background:'rgba(0,0,0,0.55)'}}>
+          <div style={{color:'#fff',fontWeight:700,alignSelf:'center',whiteSpace:'nowrap'}}>Related</div>
+          {related.map((v) => (
+            <button key={v.id} onClick={() => playYtVideo(v)} style={{flex:'0 0 190px',background:'#1a1a1a',color:'#fff',border:'1px solid #444',borderRadius:10,padding:6,textAlign:'left',cursor:'pointer'}}>
+              {v.poster && <img src={v.poster} alt="" style={{width:'100%',aspectRatio:'16/9',objectFit:'cover',borderRadius:6}} />}
+              <div style={{fontSize:13,lineHeight:1.25,marginTop:4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{v.title}</div>
+              {v.channelTitle && <div style={{fontSize:11,opacity:0.7}}>{v.channelTitle}</div>}
+            </button>
+          ))}
+        </div>
+      )}
       {!isMini && nextUp && (
         <UpNextOverlay
           open={upNextOpen}
