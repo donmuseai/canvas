@@ -25,6 +25,7 @@ import { makeAdminTelemetryRoutes } from './routes/admin-telemetry';
 import { makeAdminUpdatesRoutes } from './routes/admin-updates';
 import { makeYtStreamRoutes } from './routes/yt-stream';
 import { makeYoutubeRoutes } from './routes/youtube';
+import { makeIptvRoutes } from './routes/iptv';
 import { makeWatchtowerClient, type WatchtowerClient } from './lib/watchtower-client';
 import { makeYtDlp } from './lib/ytdlp';
 import { makeYtDash } from './lib/yt-dash';
@@ -101,6 +102,7 @@ export function buildApp(
   // Followed channels/playlists (authed) — the YouTube page's curated feed.
   app.use('/api/youtube/*', requireUser(() => db));
   app.route('/api/youtube', makeYoutubeRoutes(() => db, ytdlp));
+  app.route('/api/iptv', makeIptvRoutes());
 
   // Everything else under /api/* requires a valid bearer token.
   app.use('/api/pair/*',        requireUser(() => db));
