@@ -29,5 +29,14 @@ export function makeIptvRoutes(){
   for(const k of ['content-type','content-length','content-range','accept-ranges']){const v=r.headers.get(k);if(v)h.set(k,v);}
   return new Response(r.body,{status:r.status,headers:h});
  });
+ app.get('/stream',async(c)=>{
+  if(c.req.query('k')!=='driveplay')return c.text('forbidden',403);
+  const target=c.req.query('url');if(!target)return c.text('missing',400);
+  let u:URL;try{u=new URL(target);}catch{return c.text('bad url',400);}
+  if(!/^https?:$/.test(u.protocol))return c.text('bad protocol',400);
+  const proc=Bun.spawn(['ffmpeg','-nostdin','-loglevel','error','-user_agent',UA,'-i',target,'-map','0:v:0','-map','0:a:0?','-c','copy','-bsf:a','aac_adtstoasc','-f','mp4','-movflags','frag_keyframe+empty_moov+default_base_moof','pipe:1'],{stdout:'pipe',stderr:'ignore'});
+  c.req.raw.signal.addEventListener('abort',()=>{try{proc.kill();}catch{}});
+  return new Response(proc.stdout as ReadableStream<Uint8Array>,{headers:{'Access-Control-Allow-Origin':'*','Content-Type':'video/mp4','Cache-Control':'no-cache'}});
+ });
  return app;
 }
