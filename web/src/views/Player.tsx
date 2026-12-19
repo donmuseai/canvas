@@ -866,7 +866,7 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
         background: '#000', borderRadius: 10, overflow: 'hidden',
         boxShadow: '0 10px 34px rgba(0,0,0,0.6)', zIndex: 1200, display: 'flex',
       }
-    : { position: 'fixed', inset: 0, background: '#000', display: 'flex', flexDirection: 'row' };
+    : { position: 'fixed', inset: 0, background: '#000', display: 'flex', flexDirection: 'column' };
 
   const onVideoAreaClick = () => {
     if (errMsg) return;
@@ -893,7 +893,7 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
       <div
         onClick={onVideoAreaClick}
         style={{
-          position: 'relative', flex: '1 1 0', minWidth: 0, height: '100%', background: '#000',
+          position: 'relative', flex: isMini ? '1 1 0' : '0 0 auto', minWidth: 0, width: '100%', height: isMini ? '100%' : '56.25vw', maxHeight: isMini ? '100%' : '62vh', background: '#000',
           display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
         }}
       >
@@ -1006,7 +1006,37 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
           </Stack>
         </Box>
       </Fade>
-      {!isMini && <PlayerControls
+      {!isMini && <CaptionsLayer
+        cues={captionCues}
+        posSec={pos}
+        offsetMs={captionsOffsetMs}
+        controlsVisible={controlsVisible}
+      />}
+      </div>{/* /video region */}
+      {!isMini && showDetails && (
+        <PlayerDetailsPanel
+          source={source}
+          sourceType={sourceType}
+          itemMeta={itemMeta}
+          queue={queue}
+          currentId={id}
+          onPlayEpisodeIndex={goToEpisode}
+          onClose={() => setShowDetails(false)}
+        />
+      )}
+      {!isMini && sourceType === 'youtube' && related.length > 0 && (
+        <div style={{flex:'1 1 auto',overflowY:'auto',display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:12,padding:'12px 14px',background:'#0e0f12',alignContent:'start'}}>
+          <div style={{color:'#fff',fontSize:20,fontWeight:800,gridColumn:'1 / -1'}}>Related videos</div>
+          {related.map((v) => (
+            <button key={v.id} onClick={() => playYtVideo(v)} style={{background:'#1a1a1a',color:'#fff',border:'1px solid #444',borderRadius:10,padding:6,textAlign:'left',cursor:'pointer'}}>
+              {v.poster && <img src={v.poster} alt="" style={{width:'100%',aspectRatio:'16/9',objectFit:'cover',borderRadius:6}} />}
+              <div style={{fontSize:13,lineHeight:1.25,marginTop:4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{v.title}</div>
+              {v.channelTitle && <div style={{fontSize:11,opacity:0.7}}>{v.channelTitle}</div>}
+            </button>
+          ))}
+        </div>
+      )}
+      {!isMini && (<div style={{position:'relative',flex:'0 0 118px',width:'100%',background:'#000'}}>{!isMini && <PlayerControls
         paused={paused}
         posSec={pos}
         durationSec={duration}
@@ -1033,25 +1063,7 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
         onSubtitleChange={onSubtitleChange}
         onCaptionsOffsetChange={onCaptionsOffsetChange}
         onActivity={showControls}
-      />}
-      {!isMini && <CaptionsLayer
-        cues={captionCues}
-        posSec={pos}
-        offsetMs={captionsOffsetMs}
-        controlsVisible={controlsVisible}
-      />}
-      </div>{/* /video region */}
-      {!isMini && showDetails && (
-        <PlayerDetailsPanel
-          source={source}
-          sourceType={sourceType}
-          itemMeta={itemMeta}
-          queue={queue}
-          currentId={id}
-          onPlayEpisodeIndex={goToEpisode}
-          onClose={() => setShowDetails(false)}
-        />
-      )}
+      />}</div>)}
       <PlayerErrorDialog
         open={!!errMsg}
         message={errMsg ?? ''}
@@ -1063,18 +1075,6 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
           exitPlayer();
         }}
       />
-      {!isMini && sourceType === 'youtube' && related.length > 0 && controlsVisible && (
-        <div style={{position:'fixed',left:0,right:0,bottom:96,zIndex:6,display:'flex',gap:10,overflowX:'auto',padding:'8px 14px',background:'rgba(0,0,0,0.55)'}}>
-          <div style={{color:'#fff',fontWeight:700,alignSelf:'center',whiteSpace:'nowrap'}}>Related</div>
-          {related.map((v) => (
-            <button key={v.id} onClick={() => playYtVideo(v)} style={{flex:'0 0 190px',background:'#1a1a1a',color:'#fff',border:'1px solid #444',borderRadius:10,padding:6,textAlign:'left',cursor:'pointer'}}>
-              {v.poster && <img src={v.poster} alt="" style={{width:'100%',aspectRatio:'16/9',objectFit:'cover',borderRadius:6}} />}
-              <div style={{fontSize:13,lineHeight:1.25,marginTop:4,display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{v.title}</div>
-              {v.channelTitle && <div style={{fontSize:11,opacity:0.7}}>{v.channelTitle}</div>}
-            </button>
-          ))}
-        </div>
-      )}
       {!isMini && nextUp && (
         <UpNextOverlay
           open={upNextOpen}
