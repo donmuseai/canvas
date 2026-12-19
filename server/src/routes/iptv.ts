@@ -13,13 +13,14 @@ export function makeIptvRoutes(){
   try{r=await fetch(target,{headers,redirect:'follow'});}catch(e){return c.text('upstream fetch failed',502);}
   const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Range','Access-Control-Expose-Headers':'Content-Length,Content-Range'};
   const ct=r.headers.get('content-type')||'';
-  if(target.includes('.m3u8')||ct.includes('mpegurl')){
+  const peek=(!ct.includes('video')&&!ct.includes('octet'))?await r.clone().text().catch(()=> ''):'';
+      if(target.includes('.m3u8')||ct.includes('mpegurl')||peek.startsWith('#EXTM3U')){
    const text=await r.text();
    const base=r.url||target;
    const wrap=(x:string)=>'/api/iptv/proxy?k=driveplay&url='+encodeURIComponent(new URL(x,base).href);
    const out=text.split(/\r?\n/).map(line=>{
-    if(line.includes('TYPE=SUBTITLES'))return '';
-    line=line.replace(/CLOSED-CAPTIONS="[^"]*"/g,'').replace(/URI="([^"]+)"/g,(_m,g)=>'URI="'+wrap(g)+'"');
+    if(line.includes('TYPE=SUBTITLES')||line.startsWith('#EXT-X-SESSION-KEY'))return '';
+    line=line.replace(/CLOSED-CAPTIONS="[^"]*",?/g,'').replace(/SUBTITLES="[^"]*",?/g,'').replace(/URI="([^"]+)"/g,(_m,g)=>'URI="'+wrap(g)+'"');
     if(line&&!line.startsWith('#'))return wrap(line.trim());
     return line;
    }).join('\n');
