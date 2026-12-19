@@ -12,7 +12,7 @@ ARG VERSION=dev
 ENV VITE_CANVAS_VERSION=$VERSION
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
-RUN --mount=type=cache,id=cacheKey-npm,target=/root/.npm npm ci
+RUN npm ci
 COPY web/ ./
 RUN npm run build
 
@@ -52,7 +52,7 @@ WORKDIR /app
 # Server deps first for layer caching.
 COPY server/package.json server/
 COPY server/bun.lockb* server/
-RUN --mount=type=cache,id=cacheKey-bun,target=/root/.bun/install/cache \
+RUN \
     cd server && (bun install --production --frozen-lockfile || bun install --production)
 COPY server/ server/
 
