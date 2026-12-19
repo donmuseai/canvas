@@ -806,6 +806,15 @@ export function PlayerInstance({ source, id, fromSec, mode }: Props) {
     }).catch(() => {});
     return () => { live = false; };
   }, [sourceType, source, id, itemMeta?.title]);
+  // Auto-next on playback error (YouTube): skip to related instead of dialog.
+  useEffect(() => {
+    if (!errMsg || sourceType !== 'youtube') return;
+    const next = getYouTubeNext(source, id);
+    if (!next) return;
+    const t = setTimeout(() => { setErrMsg(null); playYtVideo(next); }, 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errMsg, sourceType, source, id]);
   const ytNext = sourceType === 'youtube' ? getYouTubeNext(source, id) : null;
   const ytPrev = sourceType === 'youtube' ? getYouTubePrev(source, id) : null;
 
