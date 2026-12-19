@@ -12,7 +12,7 @@ ARG VERSION=dev
 ENV VITE_CANVAS_VERSION=$VERSION
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci
+RUN --mount=type=cache,id=npm,target=/root/.npm npm ci
 COPY web/ ./
 RUN npm run build
 
@@ -52,7 +52,7 @@ WORKDIR /app
 # Server deps first for layer caching.
 COPY server/package.json server/
 COPY server/bun.lockb* server/
-RUN --mount=type=cache,target=/root/.bun/install/cache \
+RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache \
     cd server && (bun install --production --frozen-lockfile || bun install --production)
 COPY server/ server/
 
@@ -64,7 +64,6 @@ COPY docker/ /app/docker/
 RUN chmod +x /app/docker/entrypoint.sh
 
 RUN mkdir -p /data /data/caddy
-VOLUME ["/data"]
 
 ENV CANVAS_DB_PATH=/data/canvas.db
 ENV CANVAS_WEB_DIR=/app/web
