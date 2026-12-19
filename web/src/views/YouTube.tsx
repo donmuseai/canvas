@@ -88,7 +88,8 @@ export function YouTube({ source }: Props) {
   // Restore a prior search (query + results + paging + scroll) so closing a
   // played video returns you to your results instead of a blank search.
   const [restored] = useState(() => loadYouTubeSearch(source));
-  const [q, setQ] = useState(restored?.q ?? '');
+  const [q, setQ] = useState(restored?.q ?? ''); 
+    const [arabKb, setArabKb] = useState(false);
   const [results, setResults] = useState<(Item & { source: string })[]>(restored?.results ?? []);
   const [searching, setSearching] = useState(false);        // fetching the first page
   const [searchingMore, setSearchingMore] = useState(false); // fetching a later page
@@ -291,9 +292,10 @@ export function YouTube({ source }: Props) {
             }}
             InputProps={{
               startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment>,
-              endAdornment: searching ? <CircularProgress size={18} /> : undefined,
+              endAdornment: (<InputAdornment position="end">{searching && <CircularProgress size={18} />}<button onClick={() => setArabKb(!arabKb)} style={{background:arabKb?'#c00':'#333',color:'#fff',border:0,borderRadius:999,padding:'10px 16px',fontSize:16,cursor:'pointer',marginLeft:8}}>⌨ عربي</button></InputAdornment>),
             }}
-          />
+          />{arabKb && (<Box dir="rtl" sx={{ mt: 1.5, display: 'flex', flexDirection: 'column', gap: 0.75 }}>{['ضصثقفغعهخحجد','شسيبلاتنمكط','ئءؤرلاىةوزظ','١٢٣٤٥٦٧٨٩٠'].map((row) => (<Box key={row} sx={{ display: 'flex', gap: 0.75, justifyContent: 'center' }}>{row.split('').map((ch) => (<button key={ch} onClick={() => setQ(q + ch)} style={{flex:1,maxWidth:64,height:56,fontSize:22,background:'#222',color:'#fff',border:'1px solid #444',borderRadius:10,cursor:'pointer'}}>{ch}</button>))}</Box>))}<Box sx={{ display: 'flex', gap: 0.75, justifyContent: 'center' }}><button onClick={() => setQ('')} style={{flex:1,height:56,fontSize:17,background:'#500',color:'#fff',border:0,borderRadius:10,cursor:'pointer'}}>مسح</button><button onClick={() => setQ(q + ' ')} style={{flex:3,height:56,fontSize:17,background:'#222',color:'#fff',border:'1px solid #444',borderRadius:10,cursor:'pointer'}}>مسافة</button><button onClick={() => setQ(q.slice(0, -1))} style={{flex:1,height:56,fontSize:20,background:'#222',color:'#fff',border:'1px solid #444',borderRadius:10,cursor:'pointer'}}>⌫</button></Box></Box>)}
+        
         </Box>
       </Box>
 
