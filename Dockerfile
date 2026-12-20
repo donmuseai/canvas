@@ -43,7 +43,7 @@ RUN apk add --no-cache ffmpeg python3 nodejs \
  && yt-dlp --version && ffmpeg -version | head -n1 && node --version
 # Tell canvas to hand yt-dlp the Node runtime for signature solving.
 ENV YT_JS_RUNTIME=node
-RUN apk add --no-cache git py3-pip && git clone --single-branch --branch 2.0.2 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /opt/bgutil && cd /opt/bgutil/server && npm ci && npx tsc && pip install --break-system-packages bgutil-ytdlp-pot-provider==2.0.2
+RUN apk add --no-cache git py3-pip && git clone --single-branch --branch 2.0.2 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /opt/bgutil && cd /opt/bgutil/server && npm ci && npx tsc && mkdir -p /opt/yt-dlp-plugins && wget -qO /tmp/bgutil.zip https://github.com/Brainicism/bgutil-ytdlp-pot-provider/releases/download/2.0.2/bgutil-ytdlp-pot-provider.zip && cd /opt/yt-dlp-plugins && unzip -q /tmp/bgutil.zip
 
 COPY --from=caddy-src /usr/bin/caddy /usr/local/bin/caddy
 COPY --from=cloudflared-src /usr/local/bin/cloudflared /usr/local/bin/cloudflared
