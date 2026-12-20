@@ -18,6 +18,7 @@ set -eu
 : "${CANVAS_EXTERNAL_PROXY:=}"
 
 echo "[entrypoint] canvas starting…"
+node /opt/bgutil/server/build/main.js &
 
 mkdir -p "$CANVAS_DATA_DIR/caddy"
 
