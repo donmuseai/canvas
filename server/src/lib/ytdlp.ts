@@ -104,7 +104,7 @@ export function makeYtDlp(opts: MakeYtDlpOpts): YtDlp {
     if (res.exitCode !== 0) {
       const stderr = res.stderr.slice(0, 800);
       logger.warn({ ytArgs: cmd.slice(1), exitCode: res.exitCode, stderr }, 'yt-dlp failed');
-      throw new YtDlpError(`exited ${res.exitCode}`, stderr);
+      throw new YtDlpError(`exited ${res.exitCode}: ${stderr.slice(-300)}`, stderr);
     }
     return res.stdout;
   }
