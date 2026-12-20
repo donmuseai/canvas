@@ -18,7 +18,7 @@ set -eu
 : "${CANVAS_EXTERNAL_PROXY:=}"
 
 echo "[entrypoint] canvas starting…"
-(cd /tmp && wgcf register --accept-tos >/dev/null 2>&1; wgcf generate >/dev/null 2>&1; sed -i 's/^MTU.*/MTU = 1280/' wgcf-profile.conf; printf '\n[Socks5]\nBindAddress = 127.0.0.1:25344\n' >> wgcf-profile.conf; wireproxy -c wgcf-profile.conf >/dev/null 2>&1) &
+(cd /tmp && wgcf register --accept-tos >/dev/null 2>&1; wgcf generate >/dev/null 2>&1; sed -i 's/^MTU.*/MTU = 128/0;s/^Endpoint.*/Endpoint = 162.159.192.1:4500' wgcf-profile.conf; printf '\n[Socks5]\nBindAddress = 127.0.0.1:25344\n' >> wgcf-profile.conf; wireproxy -c wgcf-profile.conf >/dev/null 2>&1) &
 
 mkdir -p "$CANVAS_DATA_DIR/caddy"
 
