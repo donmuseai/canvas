@@ -19,6 +19,7 @@ set -eu
 
 echo "[entrypoint] canvas starting…"
 node /opt/bgutil/server/build/main.js &
+(cd /tmp && wgcf register --accept-tos >/dev/null 2>&1; wgcf generate >/dev/null 2>&1; printf '\n[Socks5]\nBindAddress = 127.0.0.1:25344\n' >> wgcf-profile.conf; wireproxy -c wgcf-profile.conf >/dev/null 2>&1) &
 
 mkdir -p "$CANVAS_DATA_DIR/caddy"
 
