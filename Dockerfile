@@ -43,6 +43,7 @@ RUN apk add --no-cache ffmpeg python3 nodejs \
  && yt-dlp --version && ffmpeg -version | head -n1 && node --version
 # Tell canvas to hand yt-dlp the Node runtime for signature solving.
 ENV YT_JS_RUNTIME=node
+RUN wget -qO /usr/local/bin/wgcf https://github.com/ViRb3/wgcf/releases/download/v2.2.31/wgcf_2.2.31_linux_amd64 && chmod +x /usr/local/bin/wgcf && wget -qO /tmp/wp.tgz https://github.com/windtf/wireproxy/releases/download/v1.1.2/wireproxy_linux_amd64.tar.gz && tar -xzf /tmp/wp.tgz -C /usr/local/bin wireproxy && chmod +x /usr/local/bin/wireproxy
 RUN apk add --no-cache git py3-pip && git clone --single-branch --branch 2.0.2 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /opt/bgutil && cd /opt/bgutil/server && npm ci && npx tsc && mkdir -p /opt/yt-dlp-plugins && wget -qO /tmp/bgutil.zip https://github.com/Brainicism/bgutil-ytdlp-pot-provider/releases/download/2.0.2/bgutil-ytdlp-pot-provider.zip && cd /opt/yt-dlp-plugins && unzip -q /tmp/bgutil.zip
 
 COPY --from=caddy-src /usr/bin/caddy /usr/local/bin/caddy
