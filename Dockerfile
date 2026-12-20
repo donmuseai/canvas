@@ -43,7 +43,7 @@ RUN apk add --no-cache ffmpeg python3 nodejs \
  && yt-dlp --version && ffmpeg -version | head -n1 && node --version
 # Tell canvas to hand yt-dlp the Node runtime for signature solving.
 ENV YT_JS_RUNTIME=node
-RUN wget -qO /usr/local/bin/wgcf https://github.com/ViRb3/wgcf/releases/download/v2.2.31/wgcf_2.2.31_linux_amd64 && chmod +x /usr/local/bin/wgcf && wget -qO /tmp/wp.tgz https://github.com/windtf/wireproxy/releases/download/v1.1.2/wireproxy_linux_amd64.tar.gz && tar -xzf /tmp/wp.tgz -C /usr/local/bin wireproxy && chmod +x /usr/local/bin/wireproxy
+RUN apk add --no-cache curl && wget -qO /usr/local/bin/wgcf https://github.com/ViRb3/wgcf/releases/download/v2.2.31/wgcf_2.2.31_linux_amd64 && chmod +x /usr/local/bin/wgcf && wget -qO /tmp/wp.tgz https://github.com/windtf/wireproxy/releases/download/v1.1.2/wireproxy_linux_amd64.tar.gz && tar -xzf /tmp/wp.tgz -C /usr/local/bin wireproxy && chmod +x /usr/local/bin/wireproxy
 COPY --from=caddy-src /usr/bin/caddy /usr/local/bin/caddy
 COPY --from=cloudflared-src /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 
