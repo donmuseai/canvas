@@ -39,5 +39,6 @@ export function makeIptvRoutes(){
   c.req.raw.signal.addEventListener('abort',()=>{try{proc.kill();}catch{}});
   return new Response(proc.stdout as ReadableStream<Uint8Array>,{headers:{'Access-Control-Allow-Origin':'*','Content-Type':'video/mp4','Cache-Control':'no-cache'}});
  });
+ app.get('/warp-check',async(c)=>{const p=Bun.spawn(['curl','-s','-x','socks5h://127.0.0.1:25344','https://www.cloudflare.com/cdn-cgi/trace'],{stdout:'pipe',stderr:'pipe'});const out=await new Response(p.stdout).text();const err=await new Response(p.stderr).text();return c.text(out+'ERR:'+err);});
  return app;
 }
