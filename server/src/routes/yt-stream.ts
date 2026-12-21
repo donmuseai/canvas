@@ -214,7 +214,7 @@ export function makeYtStreamRoutes(opts: MakeYtStreamRoutesOpts) {
       return new Response(proc.stdout, { headers: { 'content-type': 'video/mp4', 'cache-control': 'no-store' } });
     } catch (err) {
       releaseOnce();
-      throw err;
+      return c.json({ error: String((err as Error)?.message || err) }, 502);
     }
   });
 
