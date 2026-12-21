@@ -200,7 +200,7 @@ export function makeYtStreamRoutes(opts: MakeYtStreamRoutesOpts) {
         const url = out.split('\n').map((s) => s.trim()).filter(Boolean)[0];
         if (!url) return c.json({ error: 'no playable stream' }, 502);
         const ss = from > 0 ? ['-ss', String(from)] : [];
-        args = ['-hide_banner', '-loglevel', 'error', ...ss, '-user_agent', UA, '-i', url,
+        args = ['-hide_banner', '-loglevel', 'error', ...ss, '-http_proxy','socks5://127.0.0.1:25344','-user_agent', UA, '-i', url,
           '-c', 'copy', '-bsf:a', 'aac_adtstoasc', ...FRAG];
       }
 
