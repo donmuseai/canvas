@@ -16,7 +16,7 @@ import { logger } from '../log';
 // progressive file (ffmpeg -ss, which works on a single seekable file).
 
 const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
-const PROGRESSIVE_SEL = 'b[protocol=https][vcodec^=avc1][acodec^=mp4a]/18/b[ext=mp4][vcodec^=avc1]';
+const PROGRESSIVE_SEL = '18/b[protocol=https][vcodec^=avc1][acodec^=mp4a]';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
 export interface FfmpegProc {
