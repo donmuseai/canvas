@@ -49,12 +49,10 @@ export function makeYtDash(yt: YtDlp, opts: MakeYtDashOpts = {}): YtDash {
   const cache = new Map<string, DashSources>();
 
   async function fetchStream(url: string): Promise<DashStream> {
-    const res = await doFetch(url, { proxy: 'socks5://127.0.0.1:25344', headers: { Range: `bytes=0-${INIT_FETCH_BYTES}` } });
+    const proc = Bun.spawn(['curl','-sf','-x','socks5h://127.0.0.1:25344','-H',`Range: bytes=0-${INIT_FETCH_BYTES}`,url],{stdout:'pipe',stderr:'pipe'}); const buf = new Uint8Array(await new Response(proc.stdout).arrayBuffer()); if ((await proc.exited)!==0||buf.length===0) throw new Error('init fetch curl');
     // googlevideo rejects a signed URL with an empty 403 body often enough that
     // this must be checked: parsing that body as an init segment reports a
     // bogus "no sidx box found" and hides the real (transient, retryable) cause.
-    if (!res.ok) throw new Error(`init fetch ${res.status}`);
-    const buf = new Uint8Array(await res.arrayBuffer());
     const index = parseDashIndex(buf);
     return { url, index, initBytes: buf.slice(0, index.initEnd) };
   }
