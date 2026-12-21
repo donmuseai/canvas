@@ -7,7 +7,7 @@ import { logger } from '../log';
 // the URLs + index instead of re-extracting. Returns null when the video has no
 // separate avc DASH (e.g. only a muxed progressive file) — the caller falls back.
 
-const VIDEO_SEL = 'bv*[vcodec^=avc1][height<=1080]';
+const VIDEO_SEL = 'bv*[vcodec^=avc1][height<=720]';
 const AUDIO_SEL = 'ba[ext=m4a]';
 const CACHE_TTL_MS = 5 * 60_000;       // googlevideo URLs last ~6h; refresh well within that
 const CACHE_MAX = 40;
