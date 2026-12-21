@@ -8,7 +8,7 @@ import { logger } from '../log';
 // separate avc DASH (e.g. only a muxed progressive file) — the caller falls back.
 
 const VIDEO_SEL = 'bv*[vcodec^=avc1][height<=720]';
-const AUDIO_SEL = 'ba[ext=m4a]';
+const AUDIO_SEL = 'ba';
 const CACHE_TTL_MS = 5 * 60_000;       // googlevideo URLs last ~6h; refresh well within that
 const CACHE_MAX = 40;
 // ftyp+moov+sidx live near the front: the sidx ends within ~3.4KB even on a
