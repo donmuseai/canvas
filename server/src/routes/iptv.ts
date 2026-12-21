@@ -39,6 +39,6 @@ export function makeIptvRoutes(){
   c.req.raw.signal.addEventListener('abort',()=>{try{proc.kill();}catch{}});
   return new Response(proc.stdout as ReadableStream<Uint8Array>,{headers:{'Access-Control-Allow-Origin':'*','Content-Type':'video/mp4','Cache-Control':'no-cache'}});
  });
- app.get('/warp-check',async(c)=>{const p=Bun.spawn(['sh','-c','ls -l /tmp/wgcf* 2>&1; head -20 /tmp/wgcf-profile.conf 2>&1 | sed s/PrivateKey.*/PrivateKey=X/; curl -sv -x socks5h://127.0.0.1:25344 https://www.cloudflare.com/cdn-cgi/trace 2>&1 | head -30'],{stdout:'pipe',stderr:'pipe'});const out=await new Response(p.stdout).text();const err=await new Response(p.stderr).text();return c.text(out+'ERR:'+err);});
+ app.get('/warp-check',async(c)=>{const p=Bun.spawn(['sh','-c','ls -l /tmp/wgcf* 2>&1; head -20 /tmp/wgcf-profile.conf 2>&1 | sed s/PrivateKey.*/PrivateKey=X/; curl -sv -x socks5h://127.0.0.1:25344 https://www.cloudflare.com/cdn-cgi/trace 2>&1 | head -30; yt-dlp --proxy socks5://127.0.0.1:25344 --extractor-args youtube:player_client=android_vr,web_safari -f 'bv*[vcodec^=avc1][height<=720]' -g https://www.youtube.com/watch?v=86gkkpX1W4U 2>&1 | head -c 300'],{stdout:'pipe',stderr:'pipe'});const out=await new Response(p.stdout).text();const err=await new Response(p.stderr).text();return c.text(out+'ERR:'+err);});
  return app;
 }
