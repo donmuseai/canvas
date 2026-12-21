@@ -130,22 +130,7 @@ export function makeYtStreamRoutes(opts: MakeYtStreamRoutesOpts) {
             if (signal?.aborted) { done = true; controller.close(); return; }
           }
           try {
-            const resp = await fetch(url, { proxy: 'socks5://127.0.0.1:25344',
-              headers: { Range: `bytes=${pos}-${wantEnd}`, 'user-agent': UA },
-              ...(signal ? { signal } : {}),
-            });
-            if (resp.status === 416) { done = true; controller.close(); return; } // past EOF
-            // Poisoned/expired URL: re-resolve fresh signed URLs and retry the
-            // same range. Same format ⇒ same byte layout, so pos/mediaEnd hold.
-            if ((resp.status === 403 || resp.status === 410) && reResolves < DASH_MAX_RERESOLVE) {
-              reResolves += 1;
-              logger.warn({ videoId, stream, status: resp.status, reResolves }, 'yt _dash url rejected — re-resolving');
-              const fresh = await opts.ytDash.resolve(videoId, { forceRefresh: true }).catch(() => null);
-              if (fresh) url = stream === 'a' ? fresh.audio.url : fresh.video.url;
-              continue;
-            }
-            if (resp.status !== 206 && resp.status !== 200) throw new Error(`dash upstream ${resp.status}`);
-            const buf = new Uint8Array(await resp.arrayBuffer());
+            const proc2 = Bun.spawn(['curl','-sf','-x','socks5h://127.0.0.1:25344','-H',`Range: bytes=${pos}-${wantEnd}`,'-A',UA,url],{stdout:'pipe',stderr:'pipe'}); const buf = new Uint8Array(await new Response(proc2.stdout).arrayBuffer()); if ((await proc2.exited)!==0) { if (reResolves < DASH_MAX_RERESOLVE) { reResolves += 1; const fresh = await opts.ytDash.resolve(videoId, { forceRefresh: true }).catch(() => null); if (fresh) url = stream === 'a' ? fresh.audio.url : fresh.video.url; continue; } throw new Error('dash curl'); }
             if (buf.length === 0) throw new Error('dash empty chunk'); // transient → retry
             // A short read is NOT end-of-file: advance by whatever arrived and let
             // the next pull() request the remaining bytes from the new position.
