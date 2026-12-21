@@ -167,7 +167,7 @@ export function makeYtStreamRoutes(opts: MakeYtStreamRoutesOpts) {
     try {
       const from = Number(c.req.query('from') ?? '0') || 0;
       const signal = c.req.raw.signal;
-      const sources = await opts.ytDash.resolve(videoId);
+      const sources = null as Awaited<ReturnType<typeof opts.ytDash.resolve>>;
 
       let args: string[];
       if (sources) {
