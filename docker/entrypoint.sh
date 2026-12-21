@@ -18,7 +18,7 @@ set -eu
 : "${CANVAS_EXTERNAL_PROXY:=}"
 
 echo "[entrypoint] canvas starting…"
-export ALL_PROXY=socks5://127.0.0.1:25344; (cd /tmp && usque register --accept-tos >/tmp/usque.log 2>&1; usque l4-socks -b 127.0.0.1 -p 25344 >>/tmp/usque.log 2>&1) &
+export ALL_PROXY=socks5://127.0.0.1:25344; (cd /tmp; while true; do usque register --accept-tos >>/tmp/usque.log 2>&1; usque l4-socks -b 127.0.0.1 -p 25344 >>/tmp/usque.log 2>&1; sleep 2; done) &
 
 mkdir -p "$CANVAS_DATA_DIR/caddy"
 
