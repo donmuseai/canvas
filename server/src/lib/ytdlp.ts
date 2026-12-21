@@ -88,7 +88,7 @@ export function makeYtDlp(opts: MakeYtDlpOpts): YtDlp {
   const exec = opts.exec ?? defaultExec;
   const defaultTimeoutMs = opts.timeoutMs ?? 45_000;
   // Prefix applied to every invocation so signature solving works.
-  const runtimeArgs = [...(opts.jsRuntime ? ['--js-runtimes', opts.jsRuntime] : []), '--proxy', 'socks5://127.0.0.1:25344', '--extractor-args', 'youtube:player_client=tv_embedded,ios,mweb,android_vr,web_safari,default'];
+  const runtimeArgs = [...(opts.jsRuntime ? ['--js-runtimes', opts.jsRuntime] : []), '--proxy', 'socks5://127.0.0.1:25344', '--extractor-args', 'youtube:player_client=android_vr,web_safari'];
 
   async function run(
     args: string[],
