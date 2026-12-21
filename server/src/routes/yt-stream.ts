@@ -232,7 +232,7 @@ export function makeYtStreamRoutes(opts: MakeYtStreamRoutesOpts) {
     const vtt = tracks.find((t) => t.ext === 'vtt') ?? tracks[0];
     if (!vtt?.url) return c.json({ error: 'no captions for lang' }, 404);
     const url = vtt.ext === 'vtt' ? vtt.url : `${vtt.url}${vtt.url.includes('?') ? '&' : '?'}fmt=vtt`;
-    const res = await fetch(url, { proxy: 'socks5://127.0.0.1:25344' } as any);
+    const res = await fetch(url);
     if (!res.ok) return c.json({ error: `caption fetch ${res.status}` }, 502);
     return c.body(await res.text(), 200, { 'content-type': 'text/vtt; charset=utf-8', 'cache-control': 'public, max-age=3600' });
   });
