@@ -97,7 +97,7 @@ export function makeYtDlp(opts: MakeYtDlpOpts): YtDlp {
     const cmd = [opts.ytdlpPath, ...runtimeArgs, ...args];
     let res: ExecResult;
     try {
-      res = await exec(cmd, { timeoutMs: callOpts?.timeoutMs ?? defaultTimeoutMs, signal: callOpts?.signal }); for (let i=0;i<3 && res.exitCode!==0;i++) res = await exec(cmd, { timeoutMs: callOpts?.timeoutMs ?? defaultTimeoutMs, signal: callOpts?.signal });
+      res = await exec(cmd, { timeoutMs: callOpts?.timeoutMs ?? defaultTimeoutMs, signal: callOpts?.signal }); for (let i=0;i<8 && res.exitCode!==0;i++) res = await exec(cmd, { timeoutMs: callOpts?.timeoutMs ?? defaultTimeoutMs, signal: callOpts?.signal });
     } catch (err) {
       throw new YtDlpError(err instanceof Error ? err.message : 'spawn failed');
     }
