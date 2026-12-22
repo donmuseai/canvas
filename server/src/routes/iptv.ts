@@ -10,7 +10,7 @@ if(!/^https?:$/.test(u.protocol))return c.text('bad protocol',400);
 const headers:Record<string,string>={'User-Agent':UA,'Accept':'*/*'};
 const range=c.req.header('range');if(range&&!target.includes('.m3u8'))headers.Range=range;
 let r:Response;
-try{r=await fetch(target,{headers,redirect:'follow'});}catch(e){return c.text('upstream fetch failed',502);}
+try{r=await fetch(target,{headers,redirect:'follow',signal:AbortSignal.timeout(12000)});if(r.status===403||r.status===401){const r2=await fetch(target,{headers:{...headers,'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'},redirect:'follow',signal:AbortSignal.timeout(12000)}).catch(()=>null);if(r2&&r2.ok)r=r2;}}catch(e){return c.text('upstream fetch failed',502);}
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Range','Access-Control-Expose-Headers':'Content-Length,Content-Range'};
 const ct=r.headers.get('content-type')||'';
 const peek=(!ct.includes('video')&&!ct.includes('octet'))?await r.clone().text().catch(()=>'') :'';
