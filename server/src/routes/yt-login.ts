@@ -50,6 +50,6 @@ export function makeYtLoginRoutes() {
       return c.json({ http: r.status, status: j.playabilityStatus?.status, reason: j.playabilityStatus?.reason, formats: fmts.length, withUrl: fmts.filter((f: any) => f.url).length, sample: fmts.slice(0,3).map((f:any)=>({itag:f.itag,mime:f.mimeType,height:f.height})) });
     } catch (e: any) { return c.json({ error: String(e?.message || e) }); }
   });
-  app.post('/cookies', async (c) => { const txt = await c.req.text(); if (!txt.includes('youtube.com') || txt.length < 200) return c.json({ error: 'bad cookies file' }, 400); writeFSync('/data/cookies.txt', txt); return c.json({ ok: true, bytes: txt.length }); });
+  app.post('/cookies', async (c) => { try { const txt = await c.req.text(); if (!txt.includes('youtube.com') || txt.length < 200) return c.json({ error: 'bad cookies file' }, 400); writeFSync('/data/cookies.txt', txt); return c.json({ ok: true, bytes: txt.length }); } catch (e: any) { return c.json({ error: String(e?.message || e) }, 500); } });
   return app;
 }
