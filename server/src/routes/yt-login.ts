@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 let state: any = { status: 'idle' };
 async function clientId() {
   return { client_id: '861556708454-d6dlm3lh05idd8npek18k6be8ba3oc68.apps.googleusercontent.com', client_secret: 'SboVhoG9s0rNafixCSGGKXAT' };
