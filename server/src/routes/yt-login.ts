@@ -43,7 +43,7 @@ export function makeYtLoginRoutes() {
   app.get('/test', async (c) => {
     try {
       const t = JSON.parse(readFileSync('/data/yt-oauth.json', 'utf8'));
-      const body = { videoId: '86gkkpX1W4U', context: { client: { clientName: 'TVHTML5', clientVersion: '7.20240724.11.00', hl: 'en', gl: 'US' } }, playbackContext: { contentPlaybackContext: { signatureTimestamp: 20000 } } };
+      const cn = c.req.query('client') || 'TVHTML5'; const cv: any = { TVHTML5: '7.20240724.11.00', ANDROID_VR: '1.60.19', IOS: '19.45.4', MWEB: '2.20241202.07.00', WEB_EMBEDDED_PLAYER: '1.20240723.01.00', TVHTML5_SIMPLY_EMBEDDED_PLAYER: '2.0' }; const body: any = { videoId: c.req.query('v') || '86gkkpX1W4U', context: { client: { clientName: cn, clientVersion: cv[cn] || '7.20240724.11.00', hl: 'en', gl: 'US', ...(cn === 'IOS' ? { deviceModel: 'iPhone16,2' } : {}), ...(cn === 'ANDROID_VR' ? { deviceMake: 'Oculus', deviceModel: 'Quest 3', osName: 'Android', osVersion: '12L' } : {}) } }, playbackContext: { contentPlaybackContext: { signatureTimestamp: 20000 } } }; if (cn.includes('EMBEDDED')) body.context.thirdParty = { embedUrl: 'https://www.youtube.com/' };
       const r = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t.access_token, 'X-Goog-AuthUser': '0', Origin: 'https://www.youtube.com' }, body: JSON.stringify(body) });
       const j: any = await r.json().catch(() => ({}));
       const fmts = [...(j.streamingData?.formats || []), ...(j.streamingData?.adaptiveFormats || [])];
