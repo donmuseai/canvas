@@ -277,7 +277,7 @@ export function makeYoutubeAdapter(deps: YoutubeAdapterDeps): SourceAdapter {
 
     async resolveStream(_ctx: SourceContext, id: string, fromSec?: number): Promise<PlayResolution> {
       const { id: videoId } = decodeId(id);
-      const info = (await yt.json(['-J', '--skip-download', watchUrl(videoId)])) as YtInfo;
+      const info = (await yt.json(['-J', '--skip-download', watchUrl(videoId)]).catch(() => ({}))) as YtInfo;
       const durationSec = Number(info.duration ?? 0);
       const subtitleTracks = buildSubtitleTracks(videoId, info);
       const query = await signer.signQuery(videoId, fromSec ?? 0);
