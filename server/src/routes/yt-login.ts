@@ -37,8 +37,8 @@ export function makeYtLoginRoutes() {
   app.get('/status', (c) => c.json({ ...state, signedIn: existsSync('/data/yt-oauth.json') }));
   app.get('/', async (c) => {
     const s = await start();
-    const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=' + encodeURIComponent(s.verification_url || '');
-    return c.html(`<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>YouTube sign-in</title><style>body{font-family:system-ui;text-align:center;padding:24px}code{font-size:28px;letter-spacing:2px}</style></head><body><h1>Sign in to YouTube</h1><p>Open <a href="https://www.google.com/device">google.com/device</a> and enter:</p><p><code>${s.user_code || ''}</code></p><img src="${qr}" width="320" height="320"><p><a href="https://www.google.com/device">Continue</a></p><script>setTimeout(()=>location.reload(),8000)</script></body></html>`);
+    const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=' + encodeURIComponent(s.verification_url || 'https://www.google.com/device');
+    return c.html(`<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>DrivePlay YouTube sign-in</title></head><body style="font-family:sans-serif;background:#0e0f12;color:#fff;text-align:center;padding:24px"><h1>Sign in to YouTube</h1><p>Scan with your phone, then enter this code:</p><div style="font-size:48px;font-weight:700;letter-spacing:4px;margin:16px">${s.user_code || s.status}</div><img src="${qr}" width=320 height=320 style="background:#fff;padding:12px;border-radius:16px"><p>${s.verification_url || ''}</p><p id=st>${s.status}${s.error ? ': ' + s.error : ''}</p><script>setInterval(async()=>{const r=await fetch('/api/yt-login/status');const j=await r.json();document.getElementById('st').textContent=j.status+(j.signedIn?' - signed in, you can close this':'');if(j.status==='done')document.body.innerHTML='<h1>Signed in</h1><p>You can close this page.</p>';},3000)</script></body></html>`);
   });
   app.get('/test', async (c) => {
     try {
