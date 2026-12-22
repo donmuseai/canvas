@@ -2,20 +2,14 @@ import { Hono } from 'hono';
 import { writeFileSync, existsSync } from 'node:fs';
 let state: any = { status: 'idle' };
 async function clientId() {
-  const tv = await (await fetch('https://www.youtube.com/tv', { headers: { 'User-Agent': 'Mozilla/5.0' } })).text();
-  const m = tv.match(/<script\s+id="base-js"\s+src="([^"]+)"/);
-  if (!m) throw new Error('tv script not found');
-  const js = await (await fetch(new URL(m[1], 'https://www.youtube.com').href)).text();
-  const c = js.match(/clientId:"(?<client_id>[^"]+)",[^"]*?:"(?<client_secret>[^"]+)"/);
-  if (!c?.groups) throw new Error('client id not found');
-  return c.groups;
+  return { client_id: '861556708454-d6dlm3lh05idd8npek18k6be8ba3oc68.apps.googleusercontent.com', client_secret: 'SboVhoG9s0rNafixCSGGKXAT' };
 }
 async function start() {
   if (state.status === 'pending') return state;
   state = { status: 'starting' };
   try {
     const cid: any = await clientId();
-    const body = new URLSearchParams({ client_id: cid.client_id, scope: 'http://gdata.youtube.com https://www.googleapis.com/auth/youtube-paid-content', device_id: crypto.randomUUID(), device_model: 'ytlr:samsung:smarttv' });
+    const body = new URLSearchParams({ client_id: cid.client_id, scope: 'http://gdata.youtube.com https://www.googleapis.com/auth/youtube', device_id: crypto.randomUUID(), device_model: 'ytlr::' });
     const r = await fetch('https://www.youtube.com/o/oauth2/device/code', { method: 'POST', body });
     const d: any = await r.json();
     if (!d.device_code) throw new Error(JSON.stringify(d).slice(0, 200));
