@@ -196,7 +196,7 @@ export function makeYtStreamRoutes(opts: MakeYtStreamRoutesOpts) {
           '-max_interleave_delta', '0', '-avoid_negative_ts', 'make_zero', ...FRAG];
       } else {
         // Fallback: single progressive file, ffmpeg -ss (seekable).
-        if (from === 0) { const cp = Bun.spawn([opts.ytdlpPath,'--js-runtimes','node','--extractor-args','youtube:player_client=android_vr','--cookies','/data/cookies.txt','--http-chunk-size','1M','-f',PROGRESSIVE_SEL,'-o','-',watchUrl(videoId)], { stdout: 'pipe', stderr: 'pipe' }); signal.addEventListener('abort', () => { try { cp.kill(); } catch {} }); cp.exited.then(releaseOnce); return new Response(cp.stdout as ReadableStream<Uint8Array>, { headers: { 'content-type': 'video/mp4', 'cache-control': 'no-store' } }); }
+        if (from === 0) { const cp = Bun.spawn(['sh','-c', opts.ytdlpPath + " --js-runtimes node --extractor-args youtube:player_client=android_vr --cookies /data/cookies.txt --http-chunk-size 1M -f '" + PROGRESSIVE_SEL + "' -o - " + watchUrl(videoId) + " | ffmpeg -hide_banner -loglevel error -i pipe:0 -c copy -bsf:a aac_adtstoasc -movflags frag_keyframe+empty_moov+default_base_moof -frag_duration 500000 -f mp4 pipe:1"], { stdout: 'pipe', stderr: 'pipe' }); signal.addEventListener('abort', () => { try { cp.kill(); } catch {} }); cp.exited.then(releaseOnce); return new Response(cp.stdout as ReadableStream<Uint8Array>, { headers: { 'content-type': 'video/mp4', 'cache-control': 'no-store' } }); }
         const out = await opts.yt.text(['-f', PROGRESSIVE_SEL, '-g', watchUrl(videoId)]);
         const url = out.split('\n').map((s) => s.trim()).filter(Boolean)[0];
         if (!url) return c.json({ error: 'no playable stream' }, 502);
