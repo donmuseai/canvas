@@ -21,7 +21,7 @@ export interface Prefs {
   skipIntro: boolean;
 }
 
-const PREFS_KEY = 'canvas.prefs';
+const PREFS_KEY = 'canvas.prefs.v2';
 
 const DEFAULT_PREFS: Prefs = {
   autoplayNext: true,
