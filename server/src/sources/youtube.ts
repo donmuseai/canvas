@@ -277,7 +277,7 @@ export function makeYoutubeAdapter(deps: YoutubeAdapterDeps): SourceAdapter {
 
     async resolveStream(_ctx: SourceContext, id: string, fromSec?: number): Promise<PlayResolution> {
       const { id: videoId } = decodeId(id);
-      const info = {} as YtInfo;
+      const info = {} as YtInfo; try { info.duration = Number((await yt.text(['--print','duration','-f','18',watchUrl(videoId)])).trim()); } catch {}
       const durationSec = Number(info.duration ?? 0);
       const subtitleTracks = buildSubtitleTracks(videoId, info);
       const query = await signer.signQuery(videoId, fromSec ?? 0);
