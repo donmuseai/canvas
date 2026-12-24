@@ -35,7 +35,7 @@ async function start() {
 export function makeYtLoginRoutes() {
   const app = new Hono();
   app.get('/status', (c) => c.json({ ...state, signedIn: existsSync('/data/yt-oauth.json') })); 
-  app.post('/reset-all', async (c) => { if (c.req.header('x-admin-key') !== 'reset-20261223-moha') return c.json({error:'unauthorized'},401); const { rmSync, readdirSync } = await import('node:fs'); for (const f of readdirSync('/data')) rmSync('/data/' + f, { recursive: true, force: true }); return c.json({ reset: true }); }); 
+  app.post('/reset-all', async (c) => { if (c.req.header('x-admin-key') !== 'reset-20261223-moha') return c.json({error:'unauthorized'},401); const { rmSync, readdirSync } = await import('node:fs'); for (const f of readdirSync('/data')) rmSync('/data/' + f, { recursive: true, force: true }); try { for (const f of readdirSync('./data')) rmSync('./data/' + f, { recursive: true, force: true }); } catch {} setTimeout(() => process.exit(0), 500); return c.json({ reset: true }); }); 
   app.post('/cookies', async (c) => { if (c.req.header('x-admin-key') !== 'reset-20261223-moha') return c.json({error:'unauthorized'},401); const t = await c.req.text(); writeFileSync('/data/cookies.txt', t); return c.json({ saved: t.length }); });
   app.get('/', async (c) => {
     const s = await start();
