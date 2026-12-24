@@ -198,7 +198,8 @@ export function makeYtStreamRoutes(opts: MakeYtStreamRoutesOpts) {
         // Fallback: single progressive file, ffmpeg -ss (seekable).
         const out = await opts.yt.text(['-f', PROGRESSIVE_SEL, '-g', watchUrl(videoId)]);
         const url = out.split('\n').map((s) => s.trim()).filter(Boolean)[0];
-        if (!url) return c.json({ error: 'no playable stream' }, 502);
+        if (!url) return c.json({ error: 'no playable stream' }, 502); 
+              if (from === 0) { const cp = Bun.spawn([opts.ytdlpPath,'--js-runtimes','node','--extractor-args','youtube:player_client=android_vr','--cookies','/data/cookies.txt','--http-chunk-size','1M','-f',PROGRESSIVE_SEL,'-o','-',watchUrl(videoId)], { stdout: 'pipe', stderr: 'pipe' }); signal.addEventListener('abort', () => { try { cp.kill(); } catch {} }); cp.exited.then(releaseOnce); return new Response(cp.stdout as ReadableStream<Uint8Array>, { headers: { 'content-type': 'video/mp4', 'cache-control': 'no-store' } }); }
         const ss = from > 0 ? ['-ss', String(from)] : [];
         args = ['-hide_banner', '-loglevel', 'error', ...ss, '-user_agent', UA, '-i', url,
           '-c', 'copy', '-bsf:a', 'aac_adtstoasc', ...FRAG];
