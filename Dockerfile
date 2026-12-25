@@ -22,6 +22,10 @@ FROM caddy:2-alpine AS caddy-src
 # --- Stage 3: pull the cloudflared binary ---
 FROM cloudflare/cloudflared:latest AS cloudflared-src
 
+# --- Stage 3b: bgutil PO-token provider ---
+FROM node:22-alpine AS bgutil-build
+RUN apk add --no-cache git && git clone --depth 1 --branch 2.0.2 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /bgutil && cd /bgutil/server && npm ci && npx tsc
+
 # --- Stage 4: runtime ---
 FROM oven/bun:1.3-alpine AS runtime
 
@@ -44,6 +48,8 @@ RUN apk add --no-cache ffmpeg python3 nodejs \
 # Tell canvas to hand yt-dlp the Node runtime for signature solving.
 ENV YT_JS_RUNTIME=node
 RUN apk add --no-cache curl unzip && wget -qO /tmp/usque.zip https://github.com/Diniboy1123/usque/releases/download/v5.0.0/usque_5.0.0_linux_amd64.zip && unzip -o /tmp/usque.zip -d /usr/local/bin && chmod +x /usr/local/bin/usque
+COPY --from=bgutil-build /bgutil/server /app/bgutil-server
+RUN mkdir -p /usr/local/lib/yt-dlp-plugins && wget -qO /usr/local/lib/yt-dlp-plugins/bgutil-ytdlp-pot-provider.zip https://github.com/Brainicism/bgutil-ytdlp-pot-provider/releases/download/2.0.2/bgutil-ytdlp-pot-provider.zip
 COPY --from=caddy-src /usr/bin/caddy /usr/local/bin/caddy
 COPY --from=cloudflared-src /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 
