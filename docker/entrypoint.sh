@@ -20,7 +20,6 @@ set -eu
 echo "[entrypoint] canvas starting…"
 export ALL_PROXY=socks5://127.0.0.1:25344; (cd /tmp; while true; do rm -f config.json; usque register --accept-tos >>/tmp/usque.log 2>&1; usque l4-socks -b 127.0.0.1 -p 25344 >>/tmp/usque.log 2>&1; sleep 2; done) &
 
-(while true; do node /app/bgutil-server/build/main.js >>/tmp/bgutil.log 2>&1; sleep 2; done) &
 mkdir -p "$CANVAS_DATA_DIR/caddy"
 
 # External-proxy escape hatch — bypass all subprocess spawning, just run Bun.
