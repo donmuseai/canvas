@@ -196,8 +196,7 @@ export function makeYtStreamRoutes(opts: MakeYtStreamRoutesOpts) {
           '-max_interleave_delta', '0', '-avoid_negative_ts', 'make_zero', ...FRAG];
       } else {
         // Fallback: single progressive file, ffmpeg -ss (seekable).
-              if (from === 0) { let u=''; for (let i=0;i<6 && !u;i++) { try { u = (await opts.yt.text(['-f','18','-g',watchUrl(videoId)])).trim().split('
-')[0] || ''; } catch {} } if (!u) return c.json({error:'resolve failed'},502); const cp = Bun.spawn(['sh','-c', 'pos=0; while :; do end=$((pos+3999999)); curl -sf -H "Range: bytes=$pos-$end" "' + u + '" || break; pos=$((end+1)); done'], { stdout:'pipe', stderr:'pipe' }); signal.addEventListener('abort', () => { try { cp.kill(); } catch {} }); cp.exited.then(releaseOnce); return new Response(cp.stdout as ReadableStream<Uint8Array>, { headers:{'content-type':'video/mp4','cache-control':'no-store'} }); }
+              if (from === 0) { let u=''; for (let i=0;i<6 && !u;i++) { try { u = (await opts.yt.text(['-f','18','-g',watchUrl(videoId)])).trim().split('\n')[0] || ''; } catch {} } if (!u) return c.json({error:'resolve failed'},502); const cp = Bun.spawn(['sh','-c', 'pos=0; while :; do end=$((pos+3999999)); curl -sf -H "Range: bytes=$pos-$end" "' + u + '" || break; pos=$((end+1)); done'], { stdout:'pipe', stderr:'pipe' }); signal.addEventListener('abort', () => { try { cp.kill(); } catch {} }); cp.exited.then(releaseOnce); return new Response(cp.stdout as ReadableStream<Uint8Array>, { headers:{'content-type':'video/mp4','cache-control':'no-store'} }); }
         const out = await opts.yt.text(['-f', PROGRESSIVE_SEL, '-g', watchUrl(videoId)]);
         const url = out.split('\n').map((s) => s.trim()).filter(Boolean)[0];
         if (!url) return c.json({ error: 'no playable stream' }, 502); 
