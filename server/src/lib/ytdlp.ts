@@ -89,7 +89,7 @@ export function makeYtDlp(opts: MakeYtDlpOpts): YtDlp {
   const exec = opts.exec ?? defaultExec;
   const defaultTimeoutMs = opts.timeoutMs ?? 45_000;
   // Prefix applied to every invocation so signature solving works.
-  const runtimeArgs = ['--plugin-dirs','/usr/local/lib/yt-dlp-plugins',...(opts.jsRuntime ? ['--js-runtimes', opts.jsRuntime] : []), '--extractor-args', 'youtube:player_client=android_vr', ];
+  const PROXIES=['http://vdpogeiq:tx4mjliptras@45.38.107.97:6014','http://vdpogeiq:tx4mjliptras@38.154.185.97:6370','http://vdpogeiq:tx4mjliptras@198.46.161.42:5092','http://vdpogeiq:tx4mjliptras@64.137.10.153:5803','http://vdpogeiq:tx4mjliptras@104.164.49.38:7693','http://vdpogeiq:tx4mjliptras@23.26.71.145:5628','http://vdpogeiq:tx4mjliptras@104.239.107.47:5699','http://vdpogeiq:tx4mjliptras@23.229.19.94:8689','http://vdpogeiq:tx4mjliptras@2.57.20.2:6983','http://vdpogeiq:tx4mjliptras@198.154.89.151:6242']; const runtimeArgs = [...(opts.jsRuntime ? ['--js-runtimes', opts.jsRuntime] : [])];
 
   async function run(
     args: string[],
@@ -97,16 +97,15 @@ export function makeYtDlp(opts: MakeYtDlpOpts): YtDlp {
   ): Promise<string> {
     let authArgs: string[] = [];
     try { if (existsSync('/data/yt-oauth.json')) { const t = JSON.parse(readFileSync('/data/yt-oauth.json', 'utf8')); if (t.access_token && new Date(t.expiry_date).getTime() < Date.now() + 60000 && t.refresh_token && t.client) { const r = await fetch('https://www.youtube.com/o/oauth2/token', { method: 'POST', body: new URLSearchParams({ client_id: t.client.client_id, client_secret: t.client.client_secret, refresh_token: t.refresh_token, grant_type: 'refresh_token' }) }); const nt: any = await r.json().catch(() => ({})); if (nt.access_token) { t.access_token = nt.access_token; t.expiry_date = new Date(Date.now() + (nt.expires_in || 3600) * 1000).toISOString(); writeFileSync('/data/yt-oauth.json', JSON.stringify(t)); } } /* oauth header breaks yt-dlp clients; token kept for innertube */ } } catch {}
-    const cmd = [opts.ytdlpPath, ...runtimeArgs, ...authArgs, ...args];
-    let res: ExecResult;
+    let res: ExecResult = {exitCode:1,stdout:'',stderr:''} as any;
     try {
-      res = await exec(cmd, { timeoutMs: callOpts?.timeoutMs ?? defaultTimeoutMs, signal: callOpts?.signal }); for (let i=0;i<2 && res.exitCode!==0;i++) res = await exec(cmd, { timeoutMs: callOpts?.timeoutMs ?? defaultTimeoutMs, signal: callOpts?.signal });
+      for (const px of PROXIES) { const cmd=[opts.ytdlpPath,...runtimeArgs,'--proxy',px,...authArgs,...args]; res=await exec(cmd,{timeoutMs:callOpts?.timeoutMs??defaultTimeoutMs,signal:callOpts?.signal}); if(res.exitCode===0){try{writeFileSync('/data/proxy.txt',px)}catch{} break;} if(!/bot|proxy|402/i.test(res.stderr)) break; }
     } catch (err) {
       throw new YtDlpError(err instanceof Error ? err.message : 'spawn failed');
     }
     if (res.exitCode !== 0) {
       const stderr = res.stderr.slice(0, 800);
-      logger.warn({ ytArgs: cmd.slice(1), exitCode: res.exitCode, stderr }, 'yt-dlp failed');
+      logger.warn({ ytArgs: args, exitCode: res.exitCode, stderr }, 'yt-dlp failed');
       throw new YtDlpError(`exited ${res.exitCode}: ${stderr.slice(-2500)}`, stderr);
     }
     return res.stdout;
