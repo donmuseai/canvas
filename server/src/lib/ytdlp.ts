@@ -89,7 +89,7 @@ export function makeYtDlp(opts: MakeYtDlpOpts): YtDlp {
   const exec = opts.exec ?? defaultExec;
   const defaultTimeoutMs = opts.timeoutMs ?? 45_000;
   // Prefix applied to every invocation so signature solving works.
-  const PROXIES=['http://vdpogeiq:tx4mjliptras@45.38.107.97:6014','http://vdpogeiq:tx4mjliptras@38.154.185.97:6370','http://vdpogeiq:tx4mjliptras@198.46.161.42:5092','http://vdpogeiq:tx4mjliptras@64.137.10.153:5803','http://vdpogeiq:tx4mjliptras@104.164.49.38:7693','http://vdpogeiq:tx4mjliptras@23.26.71.145:5628','http://vdpogeiq:tx4mjliptras@104.239.107.47:5699','http://vdpogeiq:tx4mjliptras@23.229.19.94:8689','http://vdpogeiq:tx4mjliptras@2.57.20.2:6983','http://vdpogeiq:tx4mjliptras@198.154.89.151:6242']; const runtimeArgs = [...(opts.jsRuntime ? ['--js-runtimes', opts.jsRuntime] : [])];
+  const PROXIES=['http://vdpogeiq:tx4mjliptras@45.38.107.97:6014','http://vdpogeiq:tx4mjliptras@38.154.185.97:6370','http://vdpogeiq:tx4mjliptras@198.46.161.42:5092','http://vdpogeiq:tx4mjliptras@64.137.10.153:5803','http://vdpogeiq:tx4mjliptras@104.164.49.38:7693','http://vdpogeiq:tx4mjliptras@23.26.71.145:5628','http://vdpogeiq:tx4mjliptras@104.239.107.47:5699','http://vdpogeiq:tx4mjliptras@23.229.19.94:8689','http://vdpogeiq:tx4mjliptras@2.57.20.2:6983','http://vdpogeiq:tx4mjliptras@198.154.89.151:6242']; const runtimeArgs = ['--remote-components','ejs:github',...(opts.jsRuntime ? ['--js-runtimes', opts.jsRuntime] : [])];
 
   async function run(
     args: string[],
